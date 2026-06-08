@@ -11,11 +11,13 @@ export const APP_CONFIG = {
 };
 
 export const CONTACT = {
-  whatsapp1: '+967739504746',
-  whatsapp2: '775836932',
-  whatsappLink: 'https://wa.me/967739504746',
-  telegram: 'khalid_salman1',
-  telegramLink: 'https://t.me/khalid_salman1',
+  whatsapp1: '783701365',
+  whatsapp2: '783701365',
+  whatsappLink: 'https://wa.me/967783701365',
+  whatsappChannel: 'https://whatsapp.com/channel/0029Vb6yu833QxRy2ETpjo14',
+  whatsappGroup: 'https://chat.whatsapp.com/EZNenZRfmcBACmA78roWzy',
+  telegram: 'tqgskek',
+  telegramLink: 'https://t.me/tqgskek',
   email: 'khalidsalman7140@gmail.com',
 };
 

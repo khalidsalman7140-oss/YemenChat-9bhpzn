@@ -4,7 +4,7 @@
  * Protected by: khalidsalman7140@gmail.com + PIN
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -15,6 +15,8 @@ import {
   ActivityIndicator,
   Modal,
   RefreshControl,
+  Linking,
+  Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -74,6 +76,9 @@ export default function AdminScreen() {
   });
   const [statsLoading, setStatsLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [newRequestCount, setNewRequestCount] = useState(0);
+  const [lastCheckTime, setLastCheckTime] = useState(new Date());
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const loadPlatformStats = useCallback(async () => {
     setStatsLoading(true);
@@ -107,12 +112,64 @@ export default function AdminScreen() {
     }
   }, []);
 
+  // Poll for new requests every 30 seconds
+  const checkNewRequests = useCallback(async () => {
+    if (!pinVerified) return;
+    try {
+      const client = getSupabaseClient();
+      const { count } = await client
+        .from('service_requests')
+        .select('id', { count: 'exact', head: true })
+        .gt('created_at', lastCheckTime.toISOString());
+      if (count && count > 0) {
+        setNewRequestCount((prev) => prev + count);
+        refreshRequests();
+        loadPlatformStats();
+      }
+    } catch {}
+  }, [pinVerified, lastCheckTime]);
+
   useEffect(() => {
     if (pinVerified) {
       refreshRequests();
       loadPlatformStats();
+      setLastCheckTime(new Date());
+      pollRef.current = setInterval(checkNewRequests, 30000);
     }
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
   }, [pinVerified]);
+
+  // CSV Export
+  const exportCSV = useCallback(async () => {
+    if (allRequests.length === 0) {
+      showAlert('تنبيه', 'لا توجد طلبات للتصدير');
+      return;
+    }
+    const header = 'رمز الطلب,الاسم,الهاتف,نوع الخدمة,التفاصيل,الحالة,التاريخ,ملاحظات المدير';
+    const rows = allRequests.map((r) =>
+      [
+        r.request_code,
+        `"${r.name.replace(/"/g, "'")}"`,
+        r.phone,
+        `"${r.service_type.replace(/"/g, "'")}"`,
+        `"${r.description.replace(/"/g, "'").replace(/\n/g, ' ')}"`,
+        r.status,
+        new Date(r.created_at).toLocaleString('ar-YE'),
+        `"${(r.admin_notes || '').replace(/"/g, "'")}"`,
+      ].join(',')
+    );
+    const csv = [header, ...rows].join('\n');
+    try {
+      await Share.share({
+        message: csv,
+        title: `يمن_شات_طلبات_${new Date().toISOString().slice(0, 10)}.csv`,
+      });
+    } catch (e: any) {
+      showAlert('خطأ', e.message || 'فشل التصدير');
+    }
+  }, [allRequests]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -207,6 +264,12 @@ export default function AdminScreen() {
       return sortDir === 'asc' ? cmp : -cmp;
     });
 
+  // Clear new request notification when viewed
+  const handleClearNotif = () => {
+    setNewRequestCount(0);
+    setLastCheckTime(new Date());
+  };
+
   const SortIcon = ({ field }: { field: SortField }) =>
     sortField === field ? (
       <MaterialIcons name={sortDir === 'asc' ? 'arrow-upward' : 'arrow-downward'} size={12} color={Colors.white} />
@@ -236,6 +299,19 @@ export default function AdminScreen() {
           <Text style={styles.headerTitle}>لوحة التحكم</Text>
           <Text style={styles.headerSub}>مرحباً، خالد سلمان ✓</Text>
         </View>
+        {/* Notification Bell */}
+        <TouchableOpacity onPress={handleClearNotif} style={styles.notifBtn}>
+          <MaterialIcons name="notifications" size={24} color={Colors.white} />
+          {newRequestCount > 0 ? (
+            <View style={styles.notifBadge}>
+              <Text style={styles.notifBadgeText}>{newRequestCount}</Text>
+            </View>
+          ) : null}
+        </TouchableOpacity>
+        {/* Export CSV */}
+        <TouchableOpacity onPress={exportCSV} style={styles.exportBtn}>
+          <MaterialIcons name="file-download" size={22} color={Colors.white} />
+        </TouchableOpacity>
         <Image source={require('@/assets/images/khalid-salman.jpg')} style={styles.adminAvatarSmall} contentFit="cover" />
       </View>
 
@@ -515,6 +591,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.black, paddingHorizontal: Spacing.md, paddingVertical: 14, gap: Spacing.sm,
   },
   backIconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  notifBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  notifBadge: {
+    position: 'absolute', top: 4, right: 4,
+    backgroundColor: '#EF4444', borderRadius: 8, minWidth: 16, height: 16,
+    alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3,
+  },
+  notifBadgeText: { fontSize: 9, color: Colors.white, fontWeight: '800' },
+  exportBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   headerInfo: { flex: 1 },
   headerTitle: { fontSize: FontSize.lg, fontWeight: '800', color: Colors.white, textAlign: 'right' },
   headerSub: { fontSize: FontSize.xs, color: '#AAAAAA', textAlign: 'right' },

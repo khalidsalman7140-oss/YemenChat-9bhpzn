@@ -42,6 +42,7 @@ export default function ProfileScreen() {
   const [loggingOut, setLoggingOut] = useState(false);
 
   const isAdmin = user?.email === 'khalidsalman7140@gmail.com';
+  const handleTrack = () => router.push('/track');
 
   const handleLogout = () => {
     showAlert('تسجيل الخروج', 'هل تريد الخروج من حسابك؟', [
@@ -188,6 +189,10 @@ export default function ProfileScreen() {
             <TouchableOpacity style={styles.actionCard} onPress={() => router.push('/(tabs)/chat')} activeOpacity={0.8}>
               <MaterialIcons name="smart-toy" size={28} color={Colors.accent} />
               <Text style={styles.actionLabel}>المساعد AI</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.actionCard} onPress={handleTrack} activeOpacity={0.8}>
+              <MaterialIcons name="track-changes" size={28} color={Colors.black} />
+              <Text style={styles.actionLabel}>تتبع الطلب</Text>
             </TouchableOpacity>
           </View>
         </View>

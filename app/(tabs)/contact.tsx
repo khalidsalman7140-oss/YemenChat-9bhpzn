@@ -1,7 +1,6 @@
 /*
  * YemenChat - Contact Screen
- * Direct Communication with Developer Khalid Salman
- * Powered by OnSpace.AI
+ * Updated contact info: WhatsApp 783701365 | Telegram @tqgskek
  */
 
 import React, { useCallback } from 'react';
@@ -12,6 +11,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Linking,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons, FontAwesome } from '@expo/vector-icons';
@@ -19,12 +19,16 @@ import { Colors, Spacing, FontSize, Radius, Shadow } from '@/constants/theme';
 import { CONTACT, APP_CONFIG } from '@/constants/config';
 
 export default function ContactScreen() {
-  const openWhatsApp1 = useCallback(() => {
+  const openWhatsApp = useCallback(() => {
     Linking.openURL(CONTACT.whatsappLink);
   }, []);
 
-  const openWhatsApp2 = useCallback(() => {
-    Linking.openURL(`https://wa.me/967${CONTACT.whatsapp2}`);
+  const openWhatsAppChannel = useCallback(() => {
+    Linking.openURL(CONTACT.whatsappChannel);
+  }, []);
+
+  const openWhatsAppGroup = useCallback(() => {
+    Linking.openURL(CONTACT.whatsappGroup);
   }, []);
 
   const openTelegram = useCallback(() => {
@@ -35,8 +39,8 @@ export default function ContactScreen() {
     Linking.openURL(`mailto:${CONTACT.email}?subject=استفسار - يمن شات`);
   }, []);
 
-  const callPhone = useCallback((number: string) => {
-    Linking.openURL(`tel:${number}`);
+  const callPhone = useCallback(() => {
+    Linking.openURL(`tel:${CONTACT.whatsapp1}`);
   }, []);
 
   return (
@@ -69,49 +73,50 @@ export default function ContactScreen() {
           </View>
         </View>
 
-        {/* ── CONTACT METHODS ── */}
+        {/* ── DIRECT CONTACT ── */}
         <Text style={styles.sectionTitle}>قنوات التواصل المباشرة</Text>
 
-        {/* WhatsApp 1 */}
-        <TouchableOpacity
-          style={styles.contactCard}
-          onPress={openWhatsApp1}
-          activeOpacity={0.75}
-        >
+        {/* WhatsApp Direct */}
+        <TouchableOpacity style={styles.contactCard} onPress={openWhatsApp} activeOpacity={0.75}>
           <View style={[styles.contactIconWrap, { backgroundColor: Colors.whatsapp }]}>
             <FontAwesome name="whatsapp" size={26} color={Colors.white} />
           </View>
           <View style={styles.contactInfo}>
-            <Text style={styles.contactTitle}>واتساب (رقم ١)</Text>
+            <Text style={styles.contactTitle}>واتساب — تواصل مباشر</Text>
             <Text style={styles.contactValue}>{CONTACT.whatsapp1}</Text>
-            <Text style={styles.contactHint}>للرسائل والمحادثات</Text>
+            <Text style={styles.contactHint}>للرسائل والاستفسارات الفورية</Text>
           </View>
           <MaterialIcons name="arrow-back-ios" size={18} color={Colors.black} />
         </TouchableOpacity>
 
-        {/* WhatsApp 2 */}
-        <TouchableOpacity
-          style={styles.contactCard}
-          onPress={openWhatsApp2}
-          activeOpacity={0.75}
-        >
-          <View style={[styles.contactIconWrap, { backgroundColor: Colors.whatsapp }]}>
-            <FontAwesome name="whatsapp" size={26} color={Colors.white} />
+        {/* WhatsApp Channel */}
+        <TouchableOpacity style={styles.contactCard} onPress={openWhatsAppChannel} activeOpacity={0.75}>
+          <View style={[styles.contactIconWrap, { backgroundColor: '#25D366' }]}>
+            <MaterialIcons name="campaign" size={26} color={Colors.white} />
           </View>
           <View style={styles.contactInfo}>
-            <Text style={styles.contactTitle}>واتساب (رقم ٢)</Text>
-            <Text style={styles.contactValue}>{CONTACT.whatsapp2}</Text>
-            <Text style={styles.contactHint}>رقم احتياطي للتواصل</Text>
+            <Text style={styles.contactTitle}>قناة واتساب الرسمية</Text>
+            <Text style={styles.contactValue}>YemenChat Channel</Text>
+            <Text style={styles.contactHint}>آخر الأخبار والتحديثات والعروض</Text>
+          </View>
+          <MaterialIcons name="arrow-back-ios" size={18} color={Colors.black} />
+        </TouchableOpacity>
+
+        {/* WhatsApp Group */}
+        <TouchableOpacity style={styles.contactCard} onPress={openWhatsAppGroup} activeOpacity={0.75}>
+          <View style={[styles.contactIconWrap, { backgroundColor: '#128C7E' }]}>
+            <MaterialIcons name="groups" size={26} color={Colors.white} />
+          </View>
+          <View style={styles.contactInfo}>
+            <Text style={styles.contactTitle}>مجموعة واتساب</Text>
+            <Text style={styles.contactValue}>YemenChat Community</Text>
+            <Text style={styles.contactHint}>انضم لمجتمع يمن شات وتواصل مع الأعضاء</Text>
           </View>
           <MaterialIcons name="arrow-back-ios" size={18} color={Colors.black} />
         </TouchableOpacity>
 
         {/* Telegram */}
-        <TouchableOpacity
-          style={styles.contactCard}
-          onPress={openTelegram}
-          activeOpacity={0.75}
-        >
+        <TouchableOpacity style={styles.contactCard} onPress={openTelegram} activeOpacity={0.75}>
           <View style={[styles.contactIconWrap, { backgroundColor: Colors.telegram }]}>
             <FontAwesome name="telegram" size={26} color={Colors.white} />
           </View>
@@ -124,47 +129,28 @@ export default function ContactScreen() {
         </TouchableOpacity>
 
         {/* Email */}
-        <TouchableOpacity
-          style={styles.contactCard}
-          onPress={openEmail}
-          activeOpacity={0.75}
-        >
+        <TouchableOpacity style={styles.contactCard} onPress={openEmail} activeOpacity={0.75}>
           <View style={[styles.contactIconWrap, { backgroundColor: '#D44638' }]}>
             <MaterialIcons name="email" size={26} color={Colors.white} />
           </View>
           <View style={styles.contactInfo}>
             <Text style={styles.contactTitle}>البريد الإلكتروني</Text>
             <Text style={styles.contactValue}>{CONTACT.email}</Text>
-            <Text style={styles.contactHint}>للمراسلات الرسمية</Text>
+            <Text style={styles.contactHint}>للمراسلات الرسمية والعقود</Text>
           </View>
           <MaterialIcons name="arrow-back-ios" size={18} color={Colors.black} />
         </TouchableOpacity>
 
-        {/* ── CALL SECTION ── */}
+        {/* ── CALL ── */}
         <Text style={styles.sectionTitle}>الاتصال الهاتفي المباشر</Text>
-
         <View style={styles.callRow}>
-          <TouchableOpacity
-            style={styles.callBtn}
-            onPress={() => callPhone(CONTACT.whatsapp1)}
-            activeOpacity={0.8}
-          >
+          <TouchableOpacity style={styles.callBtn} onPress={callPhone} activeOpacity={0.8}>
             <MaterialIcons name="call" size={22} color={Colors.white} />
             <Text style={styles.callBtnText}>{CONTACT.whatsapp1}</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.callBtn, styles.callBtnAlt]}
-            onPress={() => callPhone(CONTACT.whatsapp2)}
-            activeOpacity={0.8}
-          >
-            <MaterialIcons name="call" size={22} color={Colors.black} />
-            <Text style={[styles.callBtnText, { color: Colors.black }]}>
-              {CONTACT.whatsapp2}
-            </Text>
-          </TouchableOpacity>
         </View>
 
-        {/* ── ABOUT SECTION ── */}
+        {/* ── ABOUT ── */}
         <View style={styles.aboutBox}>
           <Text style={styles.aboutTitle}>عن منصة يمن شات</Text>
           <Text style={styles.aboutText}>
@@ -183,14 +169,6 @@ export default function ContactScreen() {
           </View>
         </View>
 
-        {/* Webhook Status Info */}
-        <View style={styles.webhookInfo}>
-          <MaterialIcons name="cable" size={14} color={Colors.textMuted} />
-          <Text style={styles.webhookText}>
-            API Bridge: جاهز للربط مع قاعدة بيانات يمن شات في Replit
-          </Text>
-        </View>
-
         <View style={{ height: 24 }} />
       </ScrollView>
     </SafeAreaView>
@@ -198,237 +176,64 @@ export default function ContactScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  scroll: {
-    flex: 1,
-  },
-  content: {
-    paddingBottom: Spacing.xl,
-  },
-
-  // Header
+  safe: { flex: 1, backgroundColor: Colors.background },
+  scroll: { flex: 1 },
+  content: { paddingBottom: Spacing.xl },
   header: {
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.md,
-    paddingBottom: Spacing.sm,
-    borderBottomWidth: 2,
-    borderBottomColor: Colors.black,
-    backgroundColor: Colors.white,
+    paddingHorizontal: Spacing.md, paddingTop: Spacing.md, paddingBottom: Spacing.sm,
+    borderBottomWidth: 2, borderBottomColor: Colors.black, backgroundColor: Colors.white,
   },
-  headerTitle: {
-    fontSize: FontSize.title,
-    fontWeight: '800',
-    color: Colors.black,
-    textAlign: 'right',
-  },
-  headerSub: {
-    fontSize: FontSize.sm,
-    color: Colors.textMuted,
-    textAlign: 'right',
-    marginTop: 2,
-  },
-
-  // Developer Card
+  headerTitle: { fontSize: FontSize.title, fontWeight: '800', color: Colors.black, textAlign: 'right' },
+  headerSub: { fontSize: FontSize.sm, color: Colors.textMuted, textAlign: 'right', marginTop: 2 },
   devCard: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    margin: Spacing.md,
-    backgroundColor: Colors.black,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    gap: Spacing.md,
+    flexDirection: 'row-reverse', alignItems: 'center', margin: Spacing.md,
+    backgroundColor: Colors.black, borderRadius: Radius.lg, padding: Spacing.md, gap: Spacing.md,
   },
   devAvatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: Colors.white,
-    backgroundColor: Colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+    width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: Colors.white,
+    backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  devAvatarText: {
-    fontSize: FontSize.xl,
-    fontWeight: '800',
-    color: Colors.white,
-  },
-  devInfo: {
-    flex: 1,
-  },
-  devName: {
-    fontSize: FontSize.lg,
-    fontWeight: '800',
-    color: Colors.white,
-    textAlign: 'right',
-  },
-  devRole: {
-    fontSize: FontSize.sm,
-    color: '#AAAAAA',
-    textAlign: 'right',
-    marginBottom: 6,
-  },
-  availBadge: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    gap: 4,
-    alignSelf: 'flex-end',
-  },
-  availDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.accent,
-  },
-  availText: {
-    fontSize: FontSize.xs,
-    color: Colors.accent,
-    fontWeight: '600',
-  },
-
-  // Section Title
+  devAvatarText: { fontSize: FontSize.xl, fontWeight: '800', color: Colors.white },
+  devInfo: { flex: 1 },
+  devName: { fontSize: FontSize.lg, fontWeight: '800', color: Colors.white, textAlign: 'right' },
+  devRole: { fontSize: FontSize.sm, color: '#AAAAAA', textAlign: 'right', marginBottom: 6 },
+  availBadge: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4, alignSelf: 'flex-end' },
+  availDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.accent },
+  availText: { fontSize: FontSize.xs, color: Colors.accent, fontWeight: '600' },
   sectionTitle: {
-    fontSize: FontSize.lg,
-    fontWeight: '700',
-    color: Colors.black,
-    textAlign: 'right',
-    paddingHorizontal: Spacing.md,
-    marginTop: Spacing.sm,
-    marginBottom: Spacing.sm,
+    fontSize: FontSize.lg, fontWeight: '700', color: Colors.black, textAlign: 'right',
+    paddingHorizontal: Spacing.md, marginTop: Spacing.sm, marginBottom: Spacing.sm,
   },
-
-  // Contact Card
   contactCard: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    gap: Spacing.md,
-    backgroundColor: Colors.white,
+    flexDirection: 'row-reverse', alignItems: 'center', paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: Colors.border,
+    gap: Spacing.md, backgroundColor: Colors.white,
   },
   contactIconWrap: {
-    width: 52,
-    height: 52,
-    borderRadius: Radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+    width: 52, height: 52, borderRadius: Radius.md,
+    alignItems: 'center', justifyContent: 'center', flexShrink: 0,
   },
-  contactInfo: {
-    flex: 1,
-  },
-  contactTitle: {
-    fontSize: FontSize.base,
-    fontWeight: '700',
-    color: Colors.black,
-    textAlign: 'right',
-  },
+  contactInfo: { flex: 1 },
+  contactTitle: { fontSize: FontSize.base, fontWeight: '700', color: Colors.black, textAlign: 'right' },
   contactValue: {
-    fontSize: FontSize.sm,
-    color: Colors.textSecondary,
-    textAlign: 'right',
-    marginTop: 2,
+    fontSize: FontSize.sm, color: Colors.textSecondary, textAlign: 'right', marginTop: 2,
     fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  } as any,
-  contactHint: {
-    fontSize: FontSize.xs,
-    color: Colors.textMuted,
-    textAlign: 'right',
-    marginTop: 1,
   },
-
-  // Call Buttons
-  callRow: {
-    flexDirection: 'column',
-    paddingHorizontal: Spacing.md,
-    gap: Spacing.sm,
-    marginBottom: Spacing.lg,
-  },
+  contactHint: { fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'right', marginTop: 1 },
+  callRow: { paddingHorizontal: Spacing.md, marginBottom: Spacing.lg },
   callBtn: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.black,
-    borderRadius: Radius.md,
-    paddingVertical: 14,
-    gap: 8,
+    flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: Colors.black, borderRadius: Radius.md, paddingVertical: 14, gap: 8,
   },
-  callBtnAlt: {
-    backgroundColor: Colors.white,
-    borderWidth: 1.5,
-    borderColor: Colors.black,
-  },
-  callBtnText: {
-    fontSize: FontSize.base,
-    fontWeight: '700',
-    color: Colors.white,
-  },
-
-  // About
+  callBtnText: { fontSize: FontSize.base, fontWeight: '700', color: Colors.white },
   aboutBox: {
-    marginHorizontal: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    borderWidth: 1.5,
-    borderColor: Colors.black,
-    padding: Spacing.md,
-    marginBottom: Spacing.md,
+    marginHorizontal: Spacing.md, backgroundColor: Colors.surface, borderRadius: Radius.lg,
+    borderWidth: 1.5, borderColor: Colors.black, padding: Spacing.md, marginBottom: Spacing.md,
   },
-  aboutTitle: {
-    fontSize: FontSize.base,
-    fontWeight: '700',
-    color: Colors.black,
-    textAlign: 'right',
-    marginBottom: Spacing.sm,
-  },
-  aboutText: {
-    fontSize: FontSize.sm,
-    color: Colors.textSecondary,
-    textAlign: 'right',
-    lineHeight: 22,
-  },
-  aboutDivider: {
-    height: 1,
-    backgroundColor: Colors.border,
-    marginVertical: Spacing.sm,
-  },
-  techBadgeRow: {
-    flexDirection: 'row-reverse',
-    gap: Spacing.sm,
-    flexWrap: 'wrap',
-  },
-  techBadge: {
-    backgroundColor: Colors.black,
-    borderRadius: Radius.full,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 4,
-  },
-  techBadgeText: {
-    fontSize: FontSize.xs,
-    color: Colors.white,
-    fontWeight: '600',
-  },
-
-  // Webhook Info
-  webhookInfo: {
-    flexDirection: 'row-reverse',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: Spacing.md,
-    marginBottom: Spacing.sm,
-  },
-  webhookText: {
-    fontSize: FontSize.xs,
-    color: Colors.textMuted,
-    textAlign: 'center',
-  },
+  aboutTitle: { fontSize: FontSize.base, fontWeight: '700', color: Colors.black, textAlign: 'right', marginBottom: Spacing.sm },
+  aboutText: { fontSize: FontSize.sm, color: Colors.textSecondary, textAlign: 'right', lineHeight: 22 },
+  aboutDivider: { height: 1, backgroundColor: Colors.border, marginVertical: Spacing.sm },
+  techBadgeRow: { flexDirection: 'row-reverse', gap: Spacing.sm, flexWrap: 'wrap' },
+  techBadge: { backgroundColor: Colors.black, borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 4 },
+  techBadgeText: { fontSize: FontSize.xs, color: Colors.white, fontWeight: '600' },
 });
-
-const Platform = require('react-native').Platform;

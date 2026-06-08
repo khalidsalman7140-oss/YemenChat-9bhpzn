@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { Colors, Spacing, FontSize, Radius, Shadow } from '@/constants/theme';
 import { SERVICES } from '@/constants/config';
 import { useAlert } from '@/template';
@@ -28,6 +29,7 @@ const SERVICE_OPTIONS = SERVICES.map((s) => `${s.icon} ${s.title}`);
 export default function RequestScreen() {
   const { showAlert } = useAlert();
   const { submitRequest, submitting: loading } = useRequests();
+  const router = useRouter();
 
   const [form, setForm] = useState({
     name: '',
@@ -121,6 +123,13 @@ export default function RequestScreen() {
             activeOpacity={0.8}
           >
             <Text style={styles.newRequestBtnText}>تقديم طلب جديد</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.newRequestBtn, { backgroundColor: Colors.white, borderWidth: 1.5, borderColor: Colors.black, marginTop: 8 }]}
+            onPress={() => router.push('/track')}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.newRequestBtnText, { color: Colors.black }]}>تتبع حالة طلبك</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
