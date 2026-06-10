@@ -136,7 +136,7 @@ export default function SubscriptionsScreen() {
 
     if (plan.ctaAction === 'whatsapp') {
       const msg = `مرحباً المطور خالد سلمان،\nأرغب في الاشتراك في خطة ${plan.nameAr} (${plan.price}${plan.priceUnit})\nالبريد الإلكتروني: ${user.email}`;
-      Linking.openURL(`https://wa.me/967739504746?text=${encodeURIComponent(msg)}`);
+      Linking.openURL(`https://wa.me/967783701365?text=${encodeURIComponent(msg)}`);
     }
   };
 
@@ -298,7 +298,7 @@ export default function SubscriptionsScreen() {
               style={styles.upgradeBtn}
               onPress={() => {
                 const msg = 'مرحباً، أريد الترقية إلى الخطة الاحترافية في يمن شات';
-                Linking.openURL(`https://wa.me/967739504746?text=${encodeURIComponent(msg)}`);
+                Linking.openURL(`https://wa.me/967783701365?text=${encodeURIComponent(msg)}`);
               }}
               activeOpacity={0.8}
             >

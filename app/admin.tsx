@@ -312,6 +312,15 @@ export default function AdminScreen() {
         <TouchableOpacity onPress={exportCSV} style={styles.exportBtn}>
           <MaterialIcons name="file-download" size={22} color={Colors.white} />
         </TouchableOpacity>
+        {/* Public App Link */}
+        <TouchableOpacity
+          style={styles.publicLinkBtn}
+          onPress={() => Linking.openURL('https://yemenchat.onspace.app')}
+          activeOpacity={0.8}
+        >
+          <MaterialIcons name="open-in-new" size={16} color={Colors.white} />
+          <Text style={styles.publicLinkText}>نشرة</Text>
+        </TouchableOpacity>
         <Image source={require('@/assets/images/khalid-salman.jpg')} style={styles.adminAvatarSmall} contentFit="cover" />
       </View>
 
@@ -599,6 +608,12 @@ const styles = StyleSheet.create({
   },
   notifBadgeText: { fontSize: 9, color: Colors.white, fontWeight: '800' },
   exportBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  publicLinkBtn: {
+    flexDirection: 'row-reverse', alignItems: 'center', gap: 3,
+    backgroundColor: '#1D4ED8', borderRadius: Radius.sm,
+    paddingHorizontal: 8, paddingVertical: 5,
+  },
+  publicLinkText: { fontSize: 10, color: Colors.white, fontWeight: '700' },
   headerInfo: { flex: 1 },
   headerTitle: { fontSize: FontSize.lg, fontWeight: '800', color: Colors.white, textAlign: 'right' },
   headerSub: { fontSize: FontSize.xs, color: '#AAAAAA', textAlign: 'right' },
