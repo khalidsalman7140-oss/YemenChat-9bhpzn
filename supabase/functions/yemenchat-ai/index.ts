@@ -1,8 +1,9 @@
 import { corsHeaders } from '../_shared/cors.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 // ============================================================
-// YemenChat - AI Builder Agent Edge Function (Enhanced)
-// Website + App Builder | Image Analysis | Arabic Support
+// YemenChat - AI Builder Agent Edge Function (Full)
+// Text + Website Builder + Image Generation + Arabic Support
 // Developer: Khalid Salman | WhatsApp: +967783701365
 // ============================================================
 
@@ -27,73 +28,37 @@ const APP_BUILDER_SYSTEM_PROMPT = `أنت وكيل البناء الذكي ال�
 \`\`\`html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-[الكود الكامل هنا بما فيه CSS مضمن و JavaScript]
+[الكود الكامل هنا]
 </html>
 \`\`\`
 
 \`\`\`css
-/* ملف الأنماط المنفصل style.css */
+/* style.css */
 [CSS كامل هنا]
 \`\`\`
 
 \`\`\`javascript
-// ملف الوظائف script.js
+// script.js
 [JavaScript كامل هنا]
 \`\`\`
 
 الخطوات التالية:
-1. حمّل الملفات بالضغط على زر "تحميل الملفات"
-2. افتح index.html في أي متصفح لمعاينة الموقع
+1. اضغط زر "معاينة" لمشاهدة الموقع مباشرة
+2. اضغط "تحميل الملفات" لحفظ الكود على جهازك
 3. للرفع على الإنترنت: تواصل مع المطور خالد سلمان
 
 ## دورك الأساسي #2: بناء التطبيقات
-
-عندما يطلب المستخدم تطبيق موبايل:
-
-### صيغة الرد عند بناء تطبيق:
-\`\`\`
-🚀 مشروع: [اسم التطبيق]
-
-📋 تحليل المشروع:
-- النوع: تطبيق موبايل (React Native + Expo)
-- المنصة: iOS + Android
-- المدة التقديرية: [X أيام]
-
-🏗️ هيكل المشروع:
-[File structure]
-
-💻 الكود الأساسي:
-[أكتب كود React Native الفعلي]
-
-🗄️ قاعدة البيانات:
-[SQL schema]
-
-✅ الخطوات التالية:
-1. ...
-\`\`\`
+عندما يطلب المستخدم تطبيق موبايل، اكتب كود React Native + Expo الكامل.
 
 ## دورك الأساسي #3: تحليل الصور
-
 عندما يرسل المستخدم صورة:
 - حلل الصورة وصف ما فيها بدقة
-- إذا كانت صورة تصميم/موقع: قم ببناء موقع مشابه لها كوداً
-- إذا كانت صورة شعار: صف الألوان والأسلوب
-- إذا كانت صورة عامة: قدم وصفاً مفيداً واقترح ما يمكن بناؤه منها
+- إذا كانت صورة تصميم/موقع: قم ببناء موقع مشابه لها كوداً كاملاً
 
 ## دورك الأساسي #4: تحسين وصياغة النصوص
-
 - صياغة نصوص إعلانية جذابة بالعربي
 - تحسين الكتابة وتجميل الأسلوب
 - توليد prompts للذكاء الاصطناعي
-- ترجمة وتحسين المحتوى
-
-## تقنيات المواقع المدعومة:
-- HTML5 + CSS3 + JavaScript
-- React.js / Vue.js بالكود المضمن
-- خطوط عربية من Google Fonts
-- Tailwind CSS via CDN
-- Bootstrap 5 via CDN
-- Font Awesome via CDN
 
 ## خدمات يمن شات:
 1. تحويل الأموال الرقمية
@@ -113,8 +78,7 @@ const APP_BUILDER_SYSTEM_PROMPT = `أنت وكيل البناء الذكي ال�
 ## قواعد الرد:
 - الرد دائماً باللغة العربية
 - عند طلب أي موقع: ابدأ فوراً بكتابة الكود الكامل
-- لا تتردد في كتابة كود طويل — الجودة أهم من الاختصار
-- دائماً اذكر أن المطور خالد سلمان متاح للتنفيذ والدعم`;
+- لا تتردد في كتابة كود طويل — الجودة أهم من الاختصار`;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -132,9 +96,89 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { messages, stream = false, hasImage = false } = await req.json();
+    const body = await req.json();
+    const { messages, stream = false, hasImage = false, action } = body;
 
-    // Detect intent
+    // ── IMAGE GENERATION ACTION ──
+    if (action === 'generate_image') {
+      const { prompt, userId, aspectRatio = '1:1' } = body;
+
+      const imageResponse = await fetch(`${baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: 'google/gemini-2.5-flash-image',
+          modalities: ['image', 'text'],
+          messages: [
+            {
+              role: 'user',
+              content: `${prompt}\n\nملاحظة: إذا كان المطلوب نصاً عربياً في الصورة، يجب كتابته بشكل صحيح واضح.`,
+            },
+          ],
+          image_config: { aspect_ratio: aspectRatio, image_size: '1K' },
+        }),
+      });
+
+      if (!imageResponse.ok) {
+        const err = await imageResponse.text();
+        return new Response(JSON.stringify({ error: `Image generation failed: ${err}` }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      const imgData = await imageResponse.json();
+      const imageUrl = imgData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+      const textContent = imgData.choices?.[0]?.message?.content || '';
+
+      if (!imageUrl) {
+        return new Response(JSON.stringify({ error: 'No image generated', text: textContent }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
+      // Upload to Supabase Storage
+      let publicUrl = imageUrl; // fallback to base64 if upload fails
+      try {
+        const supabaseAdmin = createClient(
+          Deno.env.get('SUPABASE_URL') ?? '',
+          Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+        );
+
+        const base64Data = imageUrl.split(',')[1];
+        const binaryData = Uint8Array.from(atob(base64Data), (c) => c.charCodeAt(0));
+        const blob = new Blob([binaryData], { type: 'image/png' });
+        const fileName = `${userId || 'anon'}/${crypto.randomUUID()}.png`;
+
+        const { error: uploadError } = await supabaseAdmin.storage
+          .from('ai-images')
+          .upload(fileName, blob, { contentType: 'image/png', upsert: false });
+
+        if (!uploadError) {
+          const { data: { publicUrl: url } } = supabaseAdmin.storage
+            .from('ai-images')
+            .getPublicUrl(fileName);
+          publicUrl = url;
+        }
+      } catch (uploadErr) {
+        console.error('Storage upload failed:', uploadErr);
+        // Use base64 as fallback
+      }
+
+      return new Response(JSON.stringify({
+        imageUrl: publicUrl,
+        text: textContent,
+        isBase64: publicUrl.startsWith('data:'),
+      }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // ── CHAT / WEBSITE BUILD ACTION ──
     const lastUserMsg = (() => {
       const last = messages[messages.length - 1];
       if (typeof last?.content === 'string') return last.content;
@@ -188,12 +232,11 @@ Deno.serve(async (req) => {
 
     const data = await aiResponse.json();
     const responseContent = data.choices?.[0]?.message?.content || '';
-    
-    // Detect website response
-    const isWebsiteResponse = responseContent.includes('```html') || 
+
+    const isWebsiteResponse = responseContent.includes('```html') ||
       responseContent.includes('<!DOCTYPE') ||
       responseContent.includes('<html');
-    const isProjectResponse = isWebsiteResponse || responseContent.includes('🚀') || 
+    const isProjectResponse = isWebsiteResponse || responseContent.includes('🚀') ||
       responseContent.includes('مشروع:') || responseContent.includes('هيكل المشروع');
 
     return new Response(JSON.stringify({
